@@ -12,6 +12,7 @@ export interface AppVersion {
   force_update_ios: boolean
   url_android: string | null
   url_ios: string | null
+  tema_activo: "ninguno" | "navidad" | "ano_nuevo"
   created_at?: string
   updated_at?: string
 }

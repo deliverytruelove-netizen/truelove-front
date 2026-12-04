@@ -2,11 +2,12 @@
 
 import React, { useState, useEffect } from "react"
 import { createPortal } from "react-dom"
-import { X, Save, Loader2, Smartphone, Apple } from "lucide-react"
+import { X, Save, Loader2, Smartphone, Apple, Gift } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Switch } from "@/components/ui/switch"
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { useMutation, useQueryClient } from "@tanstack/react-query"
 import { updateAppVersion } from "@/app/admin/app-versions/services/AppVersion.service"
 import { showAlert } from "@/components/ui/DataTable/Alert"
@@ -37,6 +38,8 @@ const AppVersionModal: React.FC<AppVersionModalProps> = ({ appVersion, isOpen, o
   const [forceUpdateIos, setForceUpdateIos] = useState(false)
   const [urlIos, setUrlIos] = useState("")
 
+  const [temaActivo, setTemaActivo] = useState<AppVersion["tema_activo"]>("ninguno")
+
   const [errors, setErrors] = useState<Record<string, string>>({})
 
   useEffect(() => {
@@ -60,6 +63,8 @@ const AppVersionModal: React.FC<AppVersionModalProps> = ({ appVersion, isOpen, o
     setLatestVersionIos(appVersion.latest_version_ios ?? appVersion.latest_version ?? "")
     setForceUpdateIos(appVersion.force_update_ios ?? appVersion.force_update ?? false)
     setUrlIos(appVersion.url_ios ?? "")
+
+    setTemaActivo(appVersion.tema_activo ?? "ninguno")
 
     setErrors({})
   }, [isOpen, appVersion])
@@ -103,6 +108,7 @@ const AppVersionModal: React.FC<AppVersionModalProps> = ({ appVersion, isOpen, o
       latest_version_ios: latestVersionIos.trim(),
       force_update_ios: forceUpdateIos,
       url_ios: urlIos.trim() || null,
+      tema_activo: temaActivo,
     })
   }
 
@@ -220,6 +226,34 @@ const AppVersionModal: React.FC<AppVersionModalProps> = ({ appVersion, isOpen, o
                 <Label className="text-xs font-medium text-gray-600">Forzar actualización</Label>
                 <Switch checked={forceUpdateIos} onCheckedChange={setForceUpdateIos} disabled={isLoading} />
               </div>
+            </div>
+          </div>
+
+          {/* Tema de temporada */}
+          <div className="bg-white rounded-lg border border-gray-200 overflow-hidden">
+            <div className="px-4 py-2.5 bg-gray-50 border-b border-gray-200 flex items-center gap-2">
+              <Gift className="w-4 h-4 text-brand-500" />
+              <h3 className="text-sm font-semibold text-gray-700">Tema de temporada</h3>
+            </div>
+            <div className="p-4">
+              <Label className="text-xs font-medium text-gray-600">Diseño activo en la app</Label>
+              <Select
+                value={temaActivo}
+                onValueChange={(value) => setTemaActivo(value as AppVersion["tema_activo"])}
+                disabled={isLoading}
+              >
+                <SelectTrigger className="mt-1 h-9 text-sm w-full">
+                  <SelectValue placeholder="Selecciona un tema" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="ninguno">Ninguno (diseño normal)</SelectItem>
+                  <SelectItem value="navidad">Navidad</SelectItem>
+                  <SelectItem value="ano_nuevo">Año Nuevo</SelectItem>
+                </SelectContent>
+              </Select>
+              <p className="text-xs text-gray-500 mt-1">
+                Cambia el logo y agrega la animación de nieve en el splash y el login. Afecta a todas las plataformas.
+              </p>
             </div>
           </div>
         </div>
